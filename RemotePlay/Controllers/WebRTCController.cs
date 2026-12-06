@@ -59,6 +59,9 @@ namespace RemotePlay.Controllers
                 var (sessionId, offer) = await _signalingService.CreateSessionAsync(preferredCodec, preferLanCandidates);
                 
                 _logger.LogInformation("🎯 WebRTC offer created: {SessionId}", sessionId);
+                _logger.LogInformation("Offer media/candidate lines: {Lines}", string.Join(" | ",
+                    offer.Split('\n').Select(l => l.Trim())
+                        .Where(l => l.StartsWith("m=") || l.StartsWith("c=") || l.StartsWith("a=rtpmap") || l.StartsWith("a=fmtp") || l.StartsWith("a=candidate"))));
                 
                 return Ok(new ApiSuccessResponse<object>
                 {
@@ -114,7 +117,11 @@ namespace RemotePlay.Controllers
                 
                 _logger.LogInformation("📥 Received Answer request: SessionId={SessionId}, SdpLength={Length}", 
                     request.SessionId, request.Sdp?.Length ?? 0);
-                
+                // Media lines only (no ICE credentials): shows which codecs the browser accepted
+                _logger.LogInformation("Answer media lines: {Lines}", string.Join(" | ",
+                    request.Sdp!.Split('\n').Select(l => l.Trim())
+                        .Where(l => l.StartsWith("m=") || l.StartsWith("a=rtpmap") || l.StartsWith("a=fmtp"))));
+
                 // ⚠️ 检查 SDP 是否为空
                 if (string.IsNullOrWhiteSpace(request.Sdp))
                 {

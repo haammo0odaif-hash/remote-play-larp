@@ -78,7 +78,8 @@ namespace RemotePlay.Services.WebRTC
                         continue;
 
                     if (videoCodec == "H264" && !ptsWithFmtp.Contains(pt))
-                        optimizedLines.Add($"a=fmtp:{pt} level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f");
+                        // 42e01f (constrained baseline): Safari rejects the video m-line for plain baseline 42001f
+                        optimizedLines.Add($"a=fmtp:{pt} level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f");
 
                     foreach (var fb in new[] { $"a=rtcp-fb:{pt} nack pli", $"a=rtcp-fb:{pt} ccm fir" })
                     {
