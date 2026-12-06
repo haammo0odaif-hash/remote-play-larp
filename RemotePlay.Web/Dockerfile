@@ -13,6 +13,8 @@ RUN npm ci
 COPY . .
 
 # 构建应用
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
 RUN npm run build
 
 # 生产阶段 - 使用 nginx 提供静态文件

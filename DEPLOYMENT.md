@@ -32,6 +32,20 @@ Docker Compose macvlan setup therefore remains the correct $0 local streaming
 path. Cloud services provide the PWA, database/Auth, and public signaling;
 they do not eliminate the home component.
 
+## Simplest setup: one home PC (recommended)
+
+The PS4 only talks to devices on its LAN, so the backend must run at home anyway.
+Running the web app there too avoids Render/Vercel entirely:
+
+1. Copy `.env.home.example` to `.env` and fill it in (`LAN_IP` = this PC's LAN address).
+2. `docker compose -f docker-compose.home.yml --env-file .env up -d --build`
+3. On the iPad (same Wi-Fi) open `http://<LAN_IP>:10110`.
+4. Add the PS4 **by IP address** in the bind dialog: Docker Desktop on Windows/macOS
+   cannot pass LAN broadcast discovery into containers.
+
+Supabase is optional here (login only). For play outside the home, put the PC and
+iPad on a private VPN such as Tailscale and use the PC's VPN address instead.
+
 ## 1. Supabase
 
 1. Create a Supabase project.

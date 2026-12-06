@@ -1,0 +1,64 @@
+# Everything on one home PC (Windows/macOS Docker Desktop or Linux), built from this repo.
+# Usage: copy .env.home.example to .env, fill it in, then:
+#   docker compose -f docker-compose.home.yml up -d --build
+# Open http://<this PC's LAN IP>:10110 on the iPad. Add the PS4 by its IP address
+# (Docker Desktop cannot forward LAN broadcast discovery into containers).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: remoteplay
+      POSTGRES_USER: remoteplay
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U remoteplay -d remoteplay"]
+      interval: 5s
+      retries: 10
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  dbtool:
+    build:
+      context: .
+      dockerfile: RemotePlay.DBTool/Dockerfile
+    restart: "no"
+    environment:
+      ConnectionStrings__DB: Host=db;Port=5432;Database=remoteplay;Username=remoteplay;Password=${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./RemotePlay
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DB: Host=db;Port=5432;Database=remoteplay;Username=remoteplay;Password=${DB_PASSWORD}
+      JWT__Secret: ${JWT_SECRET:?set JWT_SECRET in .env}
+      Supabase__Url: ${SUPABASE_URL:-}
+      WebRTC__PublicIp: ${LAN_IP:?set LAN_IP in .env}
+      WebRTC__IcePortMin: 40200
+      WebRTC__IcePortMax: 40400
+    ports:
+      - "40200-40400:40200-40400/udp"
+    depends_on:
+      dbtool:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./RemotePlay.Web
+      args:
+        VITE_SUPABASE_URL: ${SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    restart: unless-stopped
+    environment:
+      API_PROXY_URL: http://backend:8080
+    ports:
+      - "10110:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
