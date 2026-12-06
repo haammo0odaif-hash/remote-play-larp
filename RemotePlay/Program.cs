@@ -138,15 +138,64 @@ builder.Services.AddAuthentication(options =>
         options.Audience = "authenticated";
         options.RequireHttpsMetadata = supabaseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
     }
+    options.Events = new JwtBearerEvents
+    {
+        // SignalR WebSockets send the token in the query string, not the header
+        OnMessageReceived = context =>
+        {
+            if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+            {
+                var accessToken = context.Request.Query["access_token"].ToString();
+                if (!string.IsNullOrEmpty(accessToken)) context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        },
+        OnTokenValidated = async context =>
+        {
+            // UserDevice rows FK to users.id, so Supabase users need a local row before binding a console
+            var userId = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId)) { context.Fail("Supabase token has no subject"); return; }
+            var db = context.HttpContext.RequestServices.GetRequiredService<RPContext>();
+            if (await db.Users.AnyAsync(u => u.Id == userId)) return;
+            var email = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+            if (string.IsNullOrEmpty(email) || await db.Users.AnyAsync(u => u.Email == email))
+            {
+                email = $"{userId}@supabase.local";
+            }
+            var user = new RemotePlay.Models.DB.User
+            {
+                Id = userId,
+                Username = userId,
+                Email = email,
+                PasswordHash = string.Empty, // no local password: login only through Supabase
+            };
+            db.Users.Add(user);
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException)
+            {
+                db.Entry(user).State = EntityState.Detached;
+                // a concurrent first request may have created the row already
+                if (!await db.Users.AnyAsync(u => u.Id == userId)) throw;
+            }
+        }
+    };
 })
 .AddPolicyScheme("MultiBearer", "MultiBearer", options =>
 {
     options.ForwardDefaultSelector = context =>
     {
         var authorization = context.Request.Headers.Authorization.FirstOrDefault();
+        string? rawToken = null;
         if (!string.IsNullOrWhiteSpace(authorization) && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
-            var rawToken = authorization["Bearer ".Length..].Trim();
+            rawToken = authorization["Bearer ".Length..].Trim();
+        }
+        else if (context.Request.Path.StartsWithSegments("/hubs"))
+        {
+            rawToken = context.Request.Query["access_token"].ToString();
+        }
+        if (!string.IsNullOrWhiteSpace(rawToken))
+        {
             try
             {
                 var jwt = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(rawToken);

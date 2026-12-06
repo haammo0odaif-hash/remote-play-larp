@@ -25,3 +25,5 @@ services:
         value: false
       - key: ConnectionStrings__DB
         sync: false
+      - key: Supabase__Url
+        sync: false

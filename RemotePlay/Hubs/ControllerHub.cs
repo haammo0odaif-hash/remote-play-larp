@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RemotePlay.Contracts.Services;
 using RemotePlay.Services.Streaming;
@@ -9,6 +10,7 @@ namespace RemotePlay.Hubs
     /// SignalR Hub for low-latency controller input
     /// 用于低延迟控制器输入的SignalR Hub
     /// </summary>
+    [Authorize]
     public class ControllerHub : Hub
     {
         private readonly IControllerService _controllerService;
