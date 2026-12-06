@@ -412,6 +412,18 @@ app.UseCors("AllowWebClient");
 // HLS 路径修复中间件（处理 .m3u8 文件的路径转换）
 app.UseMiddleware<RemotePlay.Middleware.HlsPathFixMiddleware>();
 
+// Same rule as docker/nginx.conf: the page, service worker and manifest must be re-checked on every
+// visit, or Safari keeps showing an old version of the web app
+app.Use((ctx, next) =>
+{
+    var p = ctx.Request.Path.Value ?? "/";
+    bool isAppShell = !p.StartsWith("/api") && !p.StartsWith("/hubs") && !p.StartsWith("/assets/") &&
+        (!Path.HasExtension(p) || p.EndsWith(".html") || p.EndsWith(".webmanifest") ||
+         p == "/sw.js" || p == "/registerSW.js" || p.StartsWith("/workbox-"));
+    if (isAppShell) ctx.Response.Headers.CacheControl = "no-cache";
+    return next();
+});
+
 // 静态文件中间件（处理所有静态文件，包括 .ts 文件）
 app.UseStaticFiles(staticFileOptions);
 
