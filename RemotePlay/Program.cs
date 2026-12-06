@@ -431,6 +431,8 @@ app.MapHub<DeviceStatusHub>("/hubs/device-status");
 // 映射SignalR Hub（用于流媒体控制）
 app.MapHub<StreamingHub>("/hubs/streaming");
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+// Single-host setup: the built web app sits in wwwroot, so client-side routes fall back to it
+app.MapFallbackToFile("index.html");
 
 // ✅ 注册应用程序关闭钩子，确保所有流被正确停止
 var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
