@@ -39,9 +39,12 @@ namespace RemotePlay.Services.WebRTC
         {
             var keyId = _configuration["Cloudflare:TurnKeyId"];
             var apiToken = _configuration["Cloudflare:TurnKeyApiToken"];
-            if (string.IsNullOrWhiteSpace(keyId) || string.IsNullOrWhiteSpace(apiToken))
+            // Metered Open Relay: full credentials URL, e.g. https://<app>.metered.live/api/v1/turn/credentials?apiKey=...
+            var meteredUrl = _configuration["Metered:TurnCredentialsUrl"];
+            bool useCloudflare = !string.IsNullOrWhiteSpace(keyId) && !string.IsNullOrWhiteSpace(apiToken);
+            if (!useCloudflare && string.IsNullOrWhiteSpace(meteredUrl))
             {
-                _logger.LogInformation("Cloudflare TURN not configured; video works on the local network only");
+                _logger.LogInformation("No TURN relay configured; video works on the local network only");
                 return;
             }
 
@@ -50,9 +53,12 @@ namespace RemotePlay.Services.WebRTC
                 var delay = RefreshInterval;
                 try
                 {
-                    var servers = await FetchTurnServersAsync(keyId.Trim(), apiToken.Trim(), stoppingToken);
+                    var servers = useCloudflare
+                        ? await FetchTurnServersAsync(keyId!.Trim(), apiToken!.Trim(), stoppingToken)
+                        : await FetchMeteredTurnServersAsync(meteredUrl!.Trim(), stoppingToken);
                     await SaveAsync(servers, stoppingToken);
-                    _logger.LogInformation("Cloudflare TURN credentials refreshed: {Count} relay URLs", servers.Count);
+                    _logger.LogInformation("TURN credentials refreshed from {Provider}: {Count} relay URLs",
+                        useCloudflare ? "Cloudflare" : "Metered", servers.Count);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -88,9 +94,22 @@ namespace RemotePlay.Services.WebRTC
             return ToTurnServers(JObject.Parse(body));
         }
 
+        private async Task<JArray> FetchMeteredTurnServersAsync(string url, CancellationToken ct)
+        {
+            var client = _httpClientFactory.CreateClient();
+            using var response = await client.GetAsync(url, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException($"Metered TURN API returned {(int)response.StatusCode}");
+            }
+            // Metered returns the iceServers array directly
+            return ToTurnServers(new JObject { ["iceServers"] = JArray.Parse(body) });
+        }
+
         /// <summary>
-        /// Converts Cloudflare's iceServers response into the app's turn server list.
-        /// Keeps UDP 3478 and TCP 80 relays; drops STUN-only entries and port 53 (blocked by browsers).
+        /// Converts an iceServers response (Cloudflare or Metered) into the app's turn server list.
+        /// Keeps plain turn: URLs; drops STUN-only entries, turns: (TLS) and port 53 (blocked by browsers).
         /// </summary>
         public static JArray ToTurnServers(JObject response)
         {
@@ -110,7 +129,7 @@ namespace RemotePlay.Services.WebRTC
 
                 foreach (var url in urls.Where(u =>
                              u.StartsWith("turn:", StringComparison.OrdinalIgnoreCase) &&
-                             (u.Contains(":3478?transport=udp") || u.Contains(":80?transport=tcp"))))
+                             !u.Contains(":53")))
                 {
                     result.Add(new JObject { ["url"] = url, ["username"] = username, ["credential"] = credential });
                 }
