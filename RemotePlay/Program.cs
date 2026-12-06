@@ -361,6 +361,7 @@ builder.Services.AddHostedService<RemotePlay.Services.Hls.HlsCleanupService>();
 
 // 注册设备状态更新后台服务
 builder.Services.AddHostedService<RemotePlay.Services.Device.DeviceStatusUpdateService>();
+builder.Services.AddHostedService<RemotePlay.Services.WebRTC.CloudflareTurnRefreshService>();
 
 // ✅ 配置应用程序关闭超时（默认30秒，可通过配置覆盖）
 var shutdownTimeoutSeconds = builder.Configuration.GetValue<int>("Application:ShutdownTimeoutSeconds", 30);
