@@ -1461,7 +1461,8 @@ namespace RemotePlay.Services.Streaming.Core
                         _logger.LogInformation("DISCONNECT received during stream reconnection, ignoring (session preserved)");
                         break;
                     }
-                    _logger.LogWarning("DISCONNECT received from PS5, handling disconnect...");
+                    _logger.LogWarning("DISCONNECT received from {HostType}, reason: {Reason}",
+                        _session.HostType, message.DisconnectPayload?.Reason ?? "(none)");
                     _ = Task.Run(async () => await HandleDisconnectAsync());
                     break;
 

@@ -75,6 +75,11 @@ namespace RemotePlay.Services.Streaming.Launch
             int fps = ResolveFps(session.Fps);
             int bitrate = ResolveBitrate(session.Bitrate, session.Quality, presetBitrate);
             var (videoCodec, hdr) = ResolveCodec(session.StreamType);
+            // PS4 only encodes H.264; asking it for HEVC makes it disconnect with "Nagare did not init!"
+            if (string.Equals(session.HostType, "PS4", StringComparison.OrdinalIgnoreCase))
+            {
+                (videoCodec, hdr) = ("avc", false);
+            }
 
             return new StreamLaunchOptions
             {
