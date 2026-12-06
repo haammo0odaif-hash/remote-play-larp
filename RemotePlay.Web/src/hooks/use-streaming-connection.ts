@@ -24,6 +24,7 @@ import { apiRequest } from '@/service/api-client'
 import { optimizeSdpForLowLatency, optimizeVideoForLowLatency } from '@/utils/webrtc-optimization'
 import { createKeyboardHandler } from '@/utils/keyboard-mapping'
 import { GamepadButton, PS5_BUTTON_MAP, type GamepadInputEvent } from '@/service/gamepad.service'
+import { initialPsComboState, updatePsCombo, type PsComboState } from '@/utils/ps-combo'
 import { AXIS_DEADZONE, MAX_HEARTBEAT_INTERVAL_MS, SEND_INTERVAL_MS, TRIGGER_DEADZONE } from './use-streaming-connection/constants'
 import { useStickInputState } from './use-streaming-connection/stick-input-state'
 import { virtualJoystickActiveState } from './use-streaming-connection/virtual-joystick-state'
@@ -195,6 +196,7 @@ export function useStreamingConnection({ hostId, deviceName, isLikelyLan, videoR
   const healthCheckInFlightRef = useRef<boolean>(false)
   const lastHealthCheckAtRef = useRef<number>(0)
   const lastNeutralHealthKeyframeRef = useRef<number>(0)
+  const psComboRef = useRef<PsComboState>(initialPsComboState)
 
   const KEYFRAME_REQUEST_COOLDOWN_MS = 2000
   const HEALTH_CHECK_COOLDOWN_MS = 3000
@@ -1060,15 +1062,19 @@ export function useStreamingConnection({ hostId, deviceName, isLikelyLan, videoR
           }
 
           if (psButtonName) {
-            const action = isPressed ? 'press' : 'release'
-            // 不等待 sendButton 完成，避免阻塞其他按键处理
-            // sendButton 内部会处理连接状态检查和重连
-            controllerService.sendButton(psButtonName, action).catch((error) => {
-              // 只记录非连接相关的错误
-              if (error?.message && !error.message.includes('connection') && !error.message.includes('closed')) {
-                console.error('❌ 发送手柄按键失败:', error)
-              }
-            })
+            const combo = updatePsCombo(psComboRef.current, psButtonName, isPressed)
+            psComboRef.current = combo.state
+            const events = combo.events ?? [[psButtonName, isPressed ? 'press' : 'release'] as const]
+            for (const [button, action] of events) {
+              // 不等待 sendButton 完成，避免阻塞其他按键处理
+              // sendButton 内部会处理连接状态检查和重连
+              controllerService.sendButton(button, action).catch((error) => {
+                // 只记录非连接相关的错误
+                if (error?.message && !error.message.includes('connection') && !error.message.includes('closed')) {
+                  console.error('❌ 发送手柄按键失败:', error)
+                }
+              })
+            }
           } else if (buttonIndex >= 12 && buttonIndex <= 15) {
             const dpadMap: Record<number, string> = {
               12: 'up',
