@@ -109,7 +109,7 @@ namespace RemotePlay.Services.WebRTC
 
         /// <summary>
         /// Converts an iceServers response (Cloudflare or Metered) into the app's turn server list.
-        /// Keeps plain turn: URLs; drops STUN-only entries, turns: (TLS) and port 53 (blocked by browsers).
+        /// Keeps turn:/turns: URLs (turns over 443 gets through strict Wi-Fi); drops STUN-only entries and port 53.
         /// </summary>
         public static JArray ToTurnServers(JObject response)
         {
@@ -128,8 +128,9 @@ namespace RemotePlay.Services.WebRTC
                     : new[] { server["urls"]?.ToString() ?? string.Empty };
 
                 foreach (var url in urls.Where(u =>
-                             u.StartsWith("turn:", StringComparison.OrdinalIgnoreCase) &&
-                             !u.Contains(":53")))
+                             (u.StartsWith("turn:", StringComparison.OrdinalIgnoreCase) ||
+                              u.StartsWith("turns:", StringComparison.OrdinalIgnoreCase)) &&
+                             !u.Contains(":53?") && !u.EndsWith(":53")))
                 {
                     result.Add(new JObject { ["url"] = url, ["username"] = username, ["credential"] = credential });
                 }

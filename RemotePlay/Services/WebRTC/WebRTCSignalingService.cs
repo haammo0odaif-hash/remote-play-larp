@@ -87,6 +87,12 @@ namespace RemotePlay.Services.WebRTC
                 var turnServers = await GetTurnServersFromSettingsAsync();
                 var iceTransportPolicy = RTCIceTransportPolicy.all;
                 var shouldForceUseTurn = forceUseTurnForTest ?? webrtcConfig.ForceUseTurn;
+                if (!shouldForceUseTurn)
+                {
+                    // The browser gathers its own relay candidates, which is enough to reach this host;
+                    // gathering server-side relays too only delays the offer by up to ~20s.
+                    turnServers = new List<TurnServerConfig>();
+                }
                 if (shouldForceUseTurn)
                 {
                     if (turnServers.Count > 0)
