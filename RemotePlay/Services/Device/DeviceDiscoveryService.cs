@@ -68,7 +68,11 @@ namespace RemotePlay.Services.Device
 
             try
             {
-                var devices = await SearchAsync(new List<IPAddress> { hostAddress }, timeoutMs, onlyFrom: hostAddress, cancellationToken);
+                // PS4s may ignore (or answer from a random port) a unicast SRCH, and host firewalls drop
+                // such replies; broadcasts too and keep only the answer from hostIp
+                var targets = new List<IPAddress> { hostAddress };
+                targets.AddRange(GetBroadcastAddresses().Where(b => !b.Equals(hostAddress)));
+                var devices = await SearchAsync(targets, timeoutMs, onlyFrom: hostAddress, cancellationToken);
                 var deviceInfo = devices.FirstOrDefault();
 
                 if (deviceInfo is null)
