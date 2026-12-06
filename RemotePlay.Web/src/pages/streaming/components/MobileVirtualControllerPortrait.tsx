@@ -884,7 +884,9 @@ export function MobileVirtualControllerPortrait({
       try {
         const streamingButtonName = getStreamingButtonName(buttonName as any)
         await controllerService.sendButton(streamingButtonName, action, action === 'tap' ? 50 : 0)
-      } catch {}
+      } catch {
+        // best-effort: a dropped tap must not break the touch handler
+      }
     },
     [sessionId]
   )

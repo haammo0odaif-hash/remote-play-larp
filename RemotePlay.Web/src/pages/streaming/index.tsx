@@ -143,11 +143,11 @@ export default function Streaming() {
         if (document.fullscreenElement) {
           await document.exitFullscreen()
         } else if ((document as any).webkitFullscreenElement) {
-          ;(document as any).webkitExitFullscreen?.()
+          (document as any).webkitExitFullscreen?.()
         } else if ((document as any).mozFullScreenElement) {
-          ;(document as any).mozCancelFullScreen?.()
+          (document as any).mozCancelFullScreen?.()
         } else if ((document as any).msFullscreenElement) {
-          ;(document as any).msExitFullscreen?.()
+          (document as any).msExitFullscreen?.()
         }
       } catch (error) {
         console.debug('Failed to exit fullscreen:', error)
@@ -167,19 +167,19 @@ export default function Streaming() {
         }
         // 旧版 API（已废弃但部分浏览器仍支持）
         else if ((screen as any).lockOrientation) {
-          ;(screen as any).lockOrientation('landscape')
+          (screen as any).lockOrientation('landscape')
         }
         // webkit 前缀版本
         else if ((screen as any).webkitLockOrientation) {
-          ;(screen as any).webkitLockOrientation('landscape')
+          (screen as any).webkitLockOrientation('landscape')
         }
         // moz 前缀版本
         else if ((screen as any).mozLockOrientation) {
-          ;(screen as any).mozLockOrientation('landscape')
+          (screen as any).mozLockOrientation('landscape')
         }
         // ms 前缀版本
         else if ((screen as any).msLockOrientation) {
-          ;(screen as any).msLockOrientation('landscape')
+          (screen as any).msLockOrientation('landscape')
         }
       } catch (error) {
         // 屏幕方向锁定可能失败（例如需要用户手势或浏览器不支持），静默处理
@@ -192,27 +192,27 @@ export default function Streaming() {
       try {
         // 使用标准的 Screen Orientation API
         if ('orientation' in screen && 'unlock' in (screen as any).orientation) {
-          ;(screen.orientation as any).unlock()
+          (screen.orientation as any).unlock()
         }
         // iOS Safari 使用 webkit 前缀
         else if ((screen as any).orientation && (screen as any).orientation.unlock) {
-          ;(screen as any).orientation.unlock()
+          (screen as any).orientation.unlock()
         }
         // 旧版 API（已废弃但部分浏览器仍支持）
         else if ((screen as any).unlockOrientation) {
-          ;(screen as any).unlockOrientation()
+          (screen as any).unlockOrientation()
         }
         // webkit 前缀版本
         else if ((screen as any).webkitUnlockOrientation) {
-          ;(screen as any).webkitUnlockOrientation()
+          (screen as any).webkitUnlockOrientation()
         }
         // moz 前缀版本
         else if ((screen as any).mozUnlockOrientation) {
-          ;(screen as any).mozUnlockOrientation()
+          (screen as any).mozUnlockOrientation()
         }
         // ms 前缀版本
         else if ((screen as any).msUnlockOrientation) {
-          ;(screen as any).msUnlockOrientation()
+          (screen as any).msUnlockOrientation()
         }
       } catch (error) {
         console.debug('Failed to unlock orientation:', error)
@@ -232,19 +232,19 @@ export default function Streaming() {
         }
         // 旧版 API（已废弃但部分浏览器仍支持）
         else if ((screen as any).lockOrientation) {
-          ;(screen as any).lockOrientation('portrait')
+          (screen as any).lockOrientation('portrait')
         }
         // webkit 前缀版本
         else if ((screen as any).webkitLockOrientation) {
-          ;(screen as any).webkitLockOrientation('portrait')
+          (screen as any).webkitLockOrientation('portrait')
         }
         // moz 前缀版本
         else if ((screen as any).mozLockOrientation) {
-          ;(screen as any).mozLockOrientation('portrait')
+          (screen as any).mozLockOrientation('portrait')
         }
         // ms 前缀版本
         else if ((screen as any).msLockOrientation) {
-          ;(screen as any).msLockOrientation('portrait')
+          (screen as any).msLockOrientation('portrait')
         }
         // 如果所有 API 都不支持，先解锁
         else {
@@ -337,9 +337,9 @@ export default function Streaming() {
         }
       } else if ((screen as any).lockOrientation) {
         if (currentIsLandscape) {
-          ;(screen as any).lockOrientation('portrait')
+          (screen as any).lockOrientation('portrait')
         } else {
-          ;(screen as any).lockOrientation('landscape')
+          (screen as any).lockOrientation('landscape')
         }
       }
     } catch (error) {
@@ -355,11 +355,11 @@ export default function Streaming() {
         if (document.fullscreenElement) {
           await document.exitFullscreen()
         } else if ((document as any).webkitFullscreenElement) {
-          ;(document as any).webkitExitFullscreen?.()
+          (document as any).webkitExitFullscreen?.()
         } else if ((document as any).mozFullScreenElement) {
-          ;(document as any).mozCancelFullScreen?.()
+          (document as any).mozCancelFullScreen?.()
         } else if ((document as any).msFullscreenElement) {
-          ;(document as any).msExitFullscreen?.()
+          (document as any).msExitFullscreen?.()
         }
       } catch (error) {
         console.debug('Failed to exit fullscreen:', error)
@@ -368,17 +368,17 @@ export default function Streaming() {
       // 解锁屏幕方向
       try {
         if ('orientation' in screen && 'unlock' in (screen as any).orientation) {
-          ;(screen.orientation as any).unlock()
+          (screen.orientation as any).unlock()
         } else if ((screen as any).orientation && (screen as any).orientation.unlock) {
-          ;(screen as any).orientation.unlock()
+          (screen as any).orientation.unlock()
         } else if ((screen as any).unlockOrientation) {
-          ;(screen as any).unlockOrientation()
+          (screen as any).unlockOrientation()
         } else if ((screen as any).webkitUnlockOrientation) {
-          ;(screen as any).webkitUnlockOrientation()
+          (screen as any).webkitUnlockOrientation()
         } else if ((screen as any).mozUnlockOrientation) {
-          ;(screen as any).mozUnlockOrientation()
+          (screen as any).mozUnlockOrientation()
         } else if ((screen as any).msUnlockOrientation) {
-          ;(screen as any).msUnlockOrientation()
+          (screen as any).msUnlockOrientation()
         }
       } catch (error) {
         console.debug('Failed to unlock orientation:', error)

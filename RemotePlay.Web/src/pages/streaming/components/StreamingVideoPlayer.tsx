@@ -45,11 +45,11 @@ export const StreamingVideoPlayer = forwardRef<HTMLVideoElement, StreamingVideoP
           if (document.fullscreenElement) {
             document.exitFullscreen().catch(() => {})
           } else if ((document as any).webkitFullscreenElement) {
-            ;(document as any).webkitExitFullscreen?.()
+            (document as any).webkitExitFullscreen?.()
           } else if ((document as any).mozFullScreenElement) {
-            ;(document as any).mozCancelFullScreen?.()
+            (document as any).mozCancelFullScreen?.()
           } else if ((document as any).msFullscreenElement) {
-            ;(document as any).msExitFullscreen?.()
+            (document as any).msExitFullscreen?.()
           }
         }
       }

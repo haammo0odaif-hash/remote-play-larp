@@ -1873,7 +1873,7 @@ export function useStreamingConnection({ hostId, deviceName, isLikelyLan, videoR
         }
       }
 
-      let receivedCandidateTypes = new Set<string>()
+      const receivedCandidateTypes = new Set<string>()
       let hasRelayCandidate = false
       let hasSrflxCandidate = false
       let hasHostCandidate = false
