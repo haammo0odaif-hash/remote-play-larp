@@ -27,3 +27,5 @@ services:
         sync: false
       - key: Supabase__Url
         sync: false
+      - key: Supabase__JwtSecret
+        sync: false

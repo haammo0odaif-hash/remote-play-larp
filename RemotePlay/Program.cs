@@ -134,9 +134,19 @@ builder.Services.AddAuthentication(options =>
     var supabaseUrl = builder.Configuration["Supabase:Url"]?.TrimEnd('/');
     if (!string.IsNullOrWhiteSpace(supabaseUrl))
     {
-        options.Authority = $"{supabaseUrl}/auth/v1";
-        options.Audience = "authenticated";
-        options.RequireHttpsMetadata = supabaseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        // Keys come straight from the project's JWKS (no OIDC discovery needed);
+        // Supabase:JwtSecret covers projects still signing with the legacy HS256 secret.
+        var signingKeys = new RemotePlay.Services.Auth.SupabaseSigningKeys(supabaseUrl, builder.Configuration["Supabase:JwtSecret"]);
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = $"{supabaseUrl}/auth/v1",
+            ValidateAudience = true,
+            ValidAudience = "authenticated",
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKeyResolver = (_, _, kid, _) => signingKeys.Resolve(kid),
+        };
     }
     options.Events = new JwtBearerEvents
     {

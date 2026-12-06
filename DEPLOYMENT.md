@@ -83,6 +83,7 @@ JWT__Secret=<32+ random characters>
 JWT__Issuer=RemotePlay
 JWT__Audience=RemotePlayClient
 Supabase__Url=<your Supabase project URL>
+Supabase__JwtSecret=<only if the project still uses the legacy JWT secret>
 ConnectionStrings__DB=<Supabase direct or pooler PostgreSQL connection>
 CORS__AllowedOrigins__0=https://<your-vercel-domain>
 WebRTC__PublicIp=<LAN IP, Tailscale IP, or reachable relay address>
@@ -107,7 +108,7 @@ signaling service.
 2. Allow Blueprint rendering from `render.yaml`.
 3. Set `CORS__AllowedOrigins__0`.
 4. Set `ConnectionStrings__DB`.
-5. Set `Supabase__Url`.
+5. Set `Supabase__Url` (and `Supabase__JwtSecret` only for legacy-secret projects).
 6. Deploy.
 
 Important Render limits:
