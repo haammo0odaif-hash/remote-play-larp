@@ -13,6 +13,7 @@ import { MobileStatsBar } from './components/MobileStatsBar'
 import { useStreamingConnection } from '../../hooks/use-streaming-connection'
 import { useDevice } from '@/hooks/use-device'
 import { VirtualControllerSettings } from '@/components/VirtualControllerSettings'
+import { loadOnScreenControlsEnabled } from '@/utils/controller-overlay'
 
 export default function Streaming() {
   const navigate = useNavigate()
@@ -26,6 +27,7 @@ export default function Streaming() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [isControllerSettingsOpen, setIsControllerSettingsOpen] = useState(false)
+  const [onScreenControlsEnabled] = useState(loadOnScreenControlsEnabled)
   
   const isLikelyLan = useMemo(() => {
     if (typeof window === 'undefined') {
@@ -533,7 +535,7 @@ export default function Streaming() {
       )}
 
       {/* 移动端虚拟控制器 - 根据屏幕方向显示不同的控制器 */}
-      {isMobile && isConnected && (
+      {isMobile && isConnected && onScreenControlsEnabled && (
         <>
           <button
             type="button"

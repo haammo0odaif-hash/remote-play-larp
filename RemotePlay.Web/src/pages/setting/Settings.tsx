@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import TurnServerSettingsTab from './components/TurnServerSettingsTab'
 import WebRTCSettingsTab from './components/WebRTCSettingsTab'
 import ControllerMapping from './ControllerMapping'
+import OnScreenControlsToggle from './components/OnScreenControlsToggle'
 
 type SettingsTab = 'controller' | 'turn-server' | 'webrtc'
 
@@ -109,6 +110,7 @@ export default function Settings() {
         <div className="flex-1">
           {activeTab === 'controller' && (
             <div className="space-y-4">
+              <OnScreenControlsToggle />
               <ControllerMapping />
             </div>
           )}

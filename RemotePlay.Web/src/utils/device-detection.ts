@@ -31,7 +31,12 @@ export function isMobileDevice(): boolean {
   if (mobileRegex.test(userAgent)) {
     return true
   }
-  
+
+  // iPadOS Safari reports itself as a Mac; a "Mac" with a multi-touch screen is an iPad
+  if (/Macintosh/i.test(userAgent) && navigator.maxTouchPoints > 1) {
+    return true
+  }
+
   // 检查触摸支持 + 小屏幕的组合（更可靠的移动设备检测）
   // 注意：单独的触摸支持不足以判断，因为桌面也可能有触摸屏
   const hasTouchSupport = 'ontouchstart' in window || navigator.maxTouchPoints > 0
